@@ -1,0 +1,27 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-dark text-white antialiased;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-dark-secondary/50 backdrop-blur-md border border-white/10 rounded-2xl p-6;
+  }
+
+  .btn-primary {
+    @apply bg-primary hover:bg-primary-dark text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100;
+  }
+
+  .btn-secondary {
+    @apply bg-dark-tertiary hover:bg-dark-secondary text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 border border-white/10;
+  }
+
+  .input-field {
+    @apply w-full bg-dark-tertiary text-white border border-white/10 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/50 transition-all;
+  }
+}
