@@ -26,7 +26,7 @@ function App() {
     },
     transfer: {
       inProgress: false,
-      selectedPlaylists: [],
+      playlistSettings: {},
       progress: 0,
       current: 0,
       total: 0,
@@ -45,6 +45,21 @@ function App() {
       const savedState = localStorage.getItem('musicBridgeState')
       if (savedState) {
         const parsed = JSON.parse(savedState)
+
+        if (parsed.transfer && Array.isArray(parsed.transfer.selectedPlaylists)) {
+          const playlistSettings = {}
+          parsed.transfer.selectedPlaylists.forEach(id => {
+            playlistSettings[id] = { selected: true, mode: 'liked' }
+          })
+          parsed.transfer.playlistSettings = playlistSettings
+          delete parsed.transfer.selectedPlaylists
+        }
+
+        if (!parsed.transfer?.playlistSettings) {
+          parsed.transfer = parsed.transfer || {}
+          parsed.transfer.playlistSettings = {}
+        }
+
         setState(parsed)
       }
     } catch (error) {
@@ -111,14 +126,41 @@ function App() {
 
   const togglePlaylist = (playlistId) => {
     setState(prev => {
-      const selected = prev.transfer.selectedPlaylists
-      const newSelected = selected.includes(playlistId)
-        ? selected.filter(id => id !== playlistId)
-        : [...selected, playlistId]
+      const settings = prev.transfer.playlistSettings
+      const isSelected = settings[playlistId]?.selected
 
       return {
         ...prev,
-        transfer: { ...prev.transfer, selectedPlaylists: newSelected }
+        transfer: {
+          ...prev.transfer,
+          playlistSettings: {
+            ...settings,
+            [playlistId]: {
+              selected: !isSelected,
+              mode: settings[playlistId]?.mode || 'liked'
+            }
+          }
+        }
+      }
+    })
+  }
+
+  const setPlaylistMode = (playlistId, mode) => {
+    setState(prev => {
+      const settings = prev.transfer.playlistSettings
+
+      return {
+        ...prev,
+        transfer: {
+          ...prev.transfer,
+          playlistSettings: {
+            ...settings,
+            [playlistId]: {
+              ...settings[playlistId],
+              mode
+            }
+          }
+        }
       }
     })
   }
@@ -149,13 +191,14 @@ function App() {
         {state.yandex.playlists.length > 0 && (
           <PlaylistGrid
             playlists={state.yandex.playlists}
-            selectedPlaylists={state.transfer.selectedPlaylists}
+            playlistSettings={state.transfer.playlistSettings}
             onTogglePlaylist={togglePlaylist}
+            onSetPlaylistMode={setPlaylistMode}
           />
         )}
 
         {/* Transfer Section */}
-        {bothConnected && state.transfer.selectedPlaylists.length > 0 && (
+        {bothConnected && Object.values(state.transfer.playlistSettings).some(s => s.selected) && (
           <TransferSection
             state={state}
             updateTransfer={updateTransfer}
@@ -175,7 +218,7 @@ function App() {
             transferred={state.transfer.transferred}
             failed={state.transfer.failed}
             total={state.transfer.total}
-            playlistCount={state.transfer.selectedPlaylists.length}
+            playlistCount={Object.values(state.transfer.playlistSettings).filter(s => s.selected).length}
           />
         )}
       </main>

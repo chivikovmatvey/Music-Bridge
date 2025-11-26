@@ -26,7 +26,6 @@ export default function YandexConnect({ state, updateState }) {
 
         const playlistId = urlMatch[1]
 
-        // Special playlists (lk., ks., etc.) - need to resolve from HTML
         if (playlistId.startsWith('lk.') || playlistId.startsWith('ks.') || playlistId.startsWith('special.')) {
           const resolveResponse = await fetch('/api/yandex/playlist/resolve', {
             method: 'POST',
@@ -42,14 +41,16 @@ export default function YandexConnect({ state, updateState }) {
           const resolveData = await resolveResponse.json()
           playlistOwner = resolveData.owner
           playlistKind = resolveData.playlistId
+
+          if (resolveData.coverUrl) {
+            state.tempCoverUrl = resolveData.coverUrl
+          }
         }
-        // User playlists (username.id format)
         else if (playlistId.includes('.')) {
           const parts = playlistId.split('.')
           playlistOwner = parts[0]
           playlistKind = parts.slice(1).join('.')
         }
-        // UUID playlists - need to resolve from HTML
         else if (playlistId.match(/^[0-9a-f-]{36}$/i)) {
           const resolveResponse = await fetch('/api/yandex/playlist/resolve', {
             method: 'POST',
@@ -65,8 +66,11 @@ export default function YandexConnect({ state, updateState }) {
           const resolveData = await resolveResponse.json()
           playlistOwner = resolveData.owner
           playlistKind = resolveData.playlistId
+
+          if (resolveData.coverUrl) {
+            state.tempCoverUrl = resolveData.coverUrl
+          }
         }
-        // Simple numeric ID
         else {
           playlistKind = playlistId
         }
@@ -90,8 +94,11 @@ export default function YandexConnect({ state, updateState }) {
         trackCount: data.trackCount || 0,
         owner: data.owner?.name || playlistOwner,
         playlistKind,
-        playlistOwner
+        playlistOwner,
+        coverUrl: state.tempCoverUrl || data.coverUrl || null
       }
+
+      delete state.tempCoverUrl
 
       const existingPlaylist = state.playlists.find(p => p.id === playlistKind)
       if (existingPlaylist) {

@@ -39,7 +39,7 @@ export default function Results({ transferred, failed, total, playlistCount }) {
 
       <div className="mt-6 bg-blue-500/10 border border-blue-500/30 rounded-xl p-4">
         <p className="text-blue-200 text-sm text-center">
-          <strong>Готово!</strong> Проверьте ваши "Любимые треки" в Spotify
+          <strong>Готово!</strong> Проверьте ваши треки в Spotify
         </p>
       </div>
     </div>
